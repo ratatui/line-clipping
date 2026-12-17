@@ -58,7 +58,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools
-      - uses: taiki-e/install-action@v2.90.12
+      - uses: taiki-e/install-action@v2.90.18
         with:
           tool: cargo-llvm-cov
       - run: cargo llvm-cov --lcov --output-path target/lcov.info
