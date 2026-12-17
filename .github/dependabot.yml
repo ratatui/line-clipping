@@ -5,6 +5,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Matches the minimum age in .cargo/config.toml.
+    cooldown:
+      default-days: 7
     groups:
       rust-dependencies:
         patterns:
@@ -15,6 +18,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:
