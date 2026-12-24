@@ -100,21 +100,22 @@ pub fn clip_line(mut line: LineSegment, window: Window) -> Option<LineSegment> {
 fn calculate_intersection(p1: Point, p2: Point, region: Region, window: Window) -> Point {
     let dx = p2.x - p1.x;
     let dy = p2.y - p1.y;
+    // Divide before multiplying, because multiplying two large coordinates can overflow.
     if region.contains(Region::LEFT) {
-        let y = p1.y + (window.x_min - p1.x) * dy / dx;
+        let y = p1.y + (window.x_min - p1.x) / dx * dy;
         return Point::new(window.x_min, y);
     }
     if region.contains(Region::RIGHT) {
-        let y = p1.y + (window.x_max - p1.x) * dy / dx;
+        let y = p1.y + (window.x_max - p1.x) / dx * dy;
         return Point::new(window.x_max, y);
     }
     if region.contains(Region::BOTTOM) {
-        let x = p1.x + (window.y_min - p1.y) * dx / dy;
+        let x = p1.x + (window.y_min - p1.y) / dy * dx;
         return Point::new(x, window.y_min);
     }
 
     debug_assert!(region.contains(Region::TOP));
-    let x = p1.x + (window.y_max - p1.y) * dx / dy;
+    let x = p1.x + (window.y_max - p1.y) / dy * dx;
     Point::new(x, window.y_max)
 }
 
@@ -265,6 +266,19 @@ mod tests {
     fn one_intersection(#[case] p1: Point, #[case] expected: Point) {
         let line = LineSegment::new(p1, Point::ORIGIN);
         let window = Window::new(-1.0, 1.0, -1.0, 1.0);
+        let expected = LineSegment::new(expected, Point::ORIGIN);
+        assert_eq!(clip_line(line, window), Some(expected));
+    }
+
+    /// Multiplying two of these coordinates overflows, which used to reject the line or return NaN.
+    #[rstest]
+    #[case::left(Point::new(-2e200, 1e200), Point::new(-1e200, 5e199))]
+    #[case::right(Point::new(2e200, 1e200), Point::new(1e200, 5e199))]
+    #[case::bottom(Point::new(1e200, -2e200), Point::new(5e199, -1e200))]
+    #[case::top(Point::new(1e200, 2e200), Point::new(5e199, 1e200))]
+    fn large_coordinates(#[case] p1: Point, #[case] expected: Point) {
+        let line = LineSegment::new(p1, Point::ORIGIN);
+        let window = Window::new(-1e200, 1e200, -1e200, 1e200);
         let expected = LineSegment::new(expected, Point::ORIGIN);
         assert_eq!(clip_line(line, window), Some(expected));
     }

@@ -48,6 +48,9 @@ use proptest::test_runner::RngSeed;
 /// The rounding error allowed for coordinates between -10 and 10.
 const TOLERANCE: f64 = 1e-9;
 
+/// 2 to the power of 1000, or about 1e301.
+const LARGE: f64 = f64::from_bits((1023 + 1000) << 52);
+
 /// The first three rules define a correct result: it is inside the window, it is part of the
 /// original line, and nothing visible is missing.
 mod lines {
@@ -92,6 +95,19 @@ mod lines {
             let swapped = clip_line(LineSegment::new(line.p2, line.p1), window).unwrap();
             prop_assert!(distance(clipped.p1, swapped.p2) < TOLERANCE, "{clipped:?} {swapped:?}");
             prop_assert!(distance(clipped.p2, swapped.p1) < TOLERANCE, "{clipped:?} {swapped:?}");
+        }
+
+        /// Multiplying by a power of two is exact, so the results must match exactly. The numbers are
+        /// so large that multiplying two of them overflows.
+        #[test]
+        fn scaling_up_scales_result(line in line(), window in window()) {
+            let scale = |point: Point| Point::new(point.x * LARGE, point.y * LARGE);
+            let scale_line = |line: LineSegment| LineSegment::new(scale(line.p1), scale(line.p2));
+            let Window { x_min, x_max, y_min, y_max } = window;
+            let large_window =
+                Window::new(x_min * LARGE, x_max * LARGE, y_min * LARGE, y_max * LARGE);
+            let expected = clip_line(line, window).map(scale_line);
+            prop_assert_eq!(clip_line(scale_line(line), large_window), expected);
         }
 
         /// Uses windows with reversed bounds, and numbers so large that the math overflows. There
