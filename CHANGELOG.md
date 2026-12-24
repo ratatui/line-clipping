@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+## [0.3.9](https://github.com/ratatui/line-clipping/compare/v0.3.8...v0.3.9) - 2026-12-24
+
+### Other
+
+- Fix clipping lines with very large coordinates ([#49](https://github.com/ratatui/line-clipping/pull/49))
+- Add property tests for line and polygon clipping ([#48](https://github.com/ratatui/line-clipping/pull/48))
+- Fix endless loop when clipping to a reversed window ([#47](https://github.com/ratatui/line-clipping/pull/47))
+- *(deps)* bump taiki-e/install-action from 2.90.18 to 2.91.1 in the github-actions group ([#46](https://github.com/ratatui/line-clipping/pull/46))
+- *(deps)* bump taiki-e/install-action from 2.90.12 to 2.90.18 in the github-actions group ([#45](https://github.com/ratatui/line-clipping/pull/45))
+- wait a week before using new releases and lock GitHub Actions ([#44](https://github.com/ratatui/line-clipping/pull/44))
+- *(deps)* bump rstest from 0.29.0 to 0.29.1 in the rust-dependencies group ([#43](https://github.com/ratatui/line-clipping/pull/43))
+- *(deps)* bump rstest from 0.28.0 to 0.29.0 in the rust-dependencies group ([#42](https://github.com/ratatui/line-clipping/pull/42))
+- *(deps)* bump rstest from 0.27.0 to 0.28.0 in the rust-dependencies group ([#41](https://github.com/ratatui/line-clipping/pull/41))
+- *(deps)* bump the rust-dependencies group with 2 updates ([#39](https://github.com/ratatui/line-clipping/pull/39))
+
 ## [0.3.8](https://github.com/ratatui/line-clipping/compare/v0.3.7...v0.3.8) - 2026-08-03
 
 ### Other
