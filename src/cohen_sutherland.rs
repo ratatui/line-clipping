@@ -54,6 +54,9 @@ use crate::{LineSegment, Point, Window};
 ///
 /// See the [module-level documentation](crate::cohen_sutherland) for more details on the algorithm.
 ///
+/// Returns `None` if no point is inside the window, because a minimum bound is greater than its
+/// maximum or a bound is NaN.
+///
 /// # Examples
 ///
 /// ```
@@ -66,6 +69,11 @@ use crate::{LineSegment, Point, Window};
 /// ```
 #[must_use]
 pub fn clip_line(mut line: LineSegment, window: Window) -> Option<LineSegment> {
+    // Reversed bounds could move a point back and forth between them forever.
+    if !window.contains_points() {
+        return None;
+    }
+
     let mut region_1 = Region::from_point(line.p1, window);
     let mut region_2 = Region::from_point(line.p2, window);
 
@@ -145,6 +153,8 @@ impl Region {
 
 #[cfg(test)]
 mod tests {
+    use core::time::Duration;
+
     use rstest::rstest;
 
     use super::*;
@@ -257,6 +267,31 @@ mod tests {
         let window = Window::new(-1.0, 1.0, -1.0, 1.0);
         let expected = LineSegment::new(expected, Point::ORIGIN);
         assert_eq!(clip_line(line, window), Some(expected));
+    }
+
+    /// No point is inside these windows. The first three cases used to loop forever: one endpoint
+    /// is NaN, or becomes NaN when `dx` overflows, while the other moves between the reversed
+    /// bounds.
+    #[rstest]
+    #[case::reversed_x(
+        LineSegment::new(Point::new(f64::NAN, 0.0), Point::ORIGIN),
+        Window::new(1.0, 0.0, 0.0, 0.0)
+    )]
+    #[case::reversed_y(
+        LineSegment::new(Point::new(0.0, f64::NAN), Point::ORIGIN),
+        Window::new(0.0, 0.0, 1.0, 0.0)
+    )]
+    #[case::reversed_y_finite_line(
+        LineSegment::new(Point::new(-1e308, 0.0), Point::new(1e308, 1e308)),
+        Window::new(0.0, 1e308, 1.0, 0.0)
+    )]
+    #[case::nan_bound(
+        LineSegment::new(Point::ORIGIN, Point::ORIGIN),
+        Window::new(f64::NAN, 1.0, -1.0, 1.0)
+    )]
+    #[timeout(Duration::from_secs(5))]
+    fn window_without_points(#[case] line: LineSegment, #[case] window: Window) {
+        assert_eq!(clip_line(line, window), None);
     }
 
     const A: Point = Point::new(-2.0, 2.0);

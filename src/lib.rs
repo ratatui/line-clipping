@@ -163,4 +163,11 @@ impl Window {
             y_max,
         }
     }
+
+    /// Returns whether any point can be inside the window.
+    ///
+    /// This is false if a minimum bound is greater than its maximum, or if a bound is NaN.
+    fn contains_points(self) -> bool {
+        self.x_min <= self.x_max && self.y_min <= self.y_max
+    }
 }
