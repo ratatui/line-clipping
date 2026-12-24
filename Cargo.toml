@@ -16,6 +16,7 @@ categories = ["algorithms", "graphics"]
 bitflags = "2.11"
 
 [dev-dependencies]
+proptest = { version = "1.11", default-features = false, features = ["std"] }
 rstest = "0.29"
 
 [lints.clippy]
