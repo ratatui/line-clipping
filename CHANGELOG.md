@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+## [0.3.10](https://github.com/ratatui/line-clipping/compare/v0.3.9...v0.3.10) - 2026-12-28
+
+### Other
+
+- *(deps)* bump taiki-e/install-action from 2.91.1 to 2.91.5 in the github-actions group ([#50](https://github.com/ratatui/line-clipping/pull/50))
+
 ## [0.3.9](https://github.com/ratatui/line-clipping/compare/v0.3.8...v0.3.9) - 2026-12-24
 
 ### Other
